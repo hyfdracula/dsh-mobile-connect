@@ -37,7 +37,7 @@ jobs:
 
       - name: Publish to npm (OIDC first, fallback to NPM_TOKEN for npm/cli#9969)
         env:
-          FALLBACK_NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          FALLBACK_NPM_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM }}
         run: |
           PKG_VER=$(node -p "require('./package.json').version")
           if npm view "dsh-mobile-connect@${PKG_VER}" version >/dev/null 2>&1; then
