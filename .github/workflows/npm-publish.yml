@@ -59,4 +59,11 @@ jobs:
           echo "OIDC rejected by npm/cli#9969; falling back to repository secret NPM_TOKEN with Sigstore provenance..."
           npm config set //registry.npmjs.org/:_authToken "${FALLBACK_NPM_TOKEN}"
           trap 'npm config delete //registry.npmjs.org/:_authToken >/dev/null 2>&1 || true' EXIT
-          npm publish --access public --provenance
+          if npm publish --access public --provenance; then
+            echo "Published directly to npm with Sigstore provenance."
+            exit 0
+          fi
+
+          echo "Token requires staged publishing (2FA-protected token); running npm stage publish..."
+          npm stage publish --access public --provenance
+          echo "Staged dsh-mobile-connect@${PKG_VER} on npmjs.com! Approve at: https://www.npmjs.com/package/dsh-mobile-connect"
