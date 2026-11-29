@@ -35,11 +35,28 @@ jobs:
             echo "OIDC_TOKEN_ENDPOINT_PRESENT=false"
           fi
 
-      - name: Publish to npm (skip if version already exists)
+      - name: Publish to npm (OIDC first, fallback to NPM_TOKEN for npm/cli#9969)
+        env:
+          FALLBACK_NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           PKG_VER=$(node -p "require('./package.json').version")
           if npm view "dsh-mobile-connect@${PKG_VER}" version >/dev/null 2>&1; then
             echo "dsh-mobile-connect@${PKG_VER} is already published on npm; skipping."
             exit 0
           fi
-          npm publish --access public --loglevel verbose
+
+          echo "Attempting OIDC Trusted Publishing..."
+          if npm publish --access public; then
+            echo "Published via OIDC Trusted Publishing."
+            exit 0
+          fi
+
+          if [ -z "${FALLBACK_NPM_TOKEN:-}" ]; then
+            echo "OIDC exchange rejected (upstream npm/cli#9969 immutable subject bug) and NPM_TOKEN secret is not configured."
+            exit 1
+          fi
+
+          echo "OIDC rejected by npm/cli#9969; falling back to repository secret NPM_TOKEN with Sigstore provenance..."
+          npm config set //registry.npmjs.org/:_authToken "${FALLBACK_NPM_TOKEN}"
+          trap 'npm config delete //registry.npmjs.org/:_authToken >/dev/null 2>&1 || true' EXIT
+          npm publish --access public --provenance
