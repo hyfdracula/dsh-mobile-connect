@@ -6,6 +6,10 @@ on:
       - 'v*.*.*'
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   publish:
     name: Publish dsh-mobile-connect via OIDC
@@ -22,10 +26,14 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+      - name: Verify OIDC environment and npm version
         run: |
-          npm install -g npm@latest
           npm --version
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            echo "OIDC_TOKEN_ENDPOINT_PRESENT=true"
+          else
+            echo "OIDC_TOKEN_ENDPOINT_PRESENT=false"
+          fi
 
       - name: Publish to npm (skip if version already exists)
         run: |
@@ -34,4 +42,4 @@ jobs:
             echo "dsh-mobile-connect@${PKG_VER} is already published on npm; skipping."
             exit 0
           fi
-          npm publish --provenance --access public
+          npm publish --access public --loglevel verbose
