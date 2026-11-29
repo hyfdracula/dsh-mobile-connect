@@ -1,0 +1,37 @@
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch: {}
+
+jobs:
+  publish:
+    name: Publish dsh-mobile-connect via OIDC
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: Publish to npm (skip if version already exists)
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          if npm view "dsh-mobile-connect@${PKG_VER}" version >/dev/null 2>&1; then
+            echo "dsh-mobile-connect@${PKG_VER} is already published on npm; skipping."
+            exit 0
+          fi
+          npm publish --provenance --access public
