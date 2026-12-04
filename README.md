@@ -1,20 +1,29 @@
-# dsh-mobile-connect (v3.4.6)
+# dsh-mobile-connect (v3.5.0)
 
-Phone gateway plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) and multi-agent CLIs (Antigravity Sidecar/`agy acp`, Claude Code, Codex, OpenCode, OpenClaw, DevEco Code, and custom ACP v1 CLIs).
-It starts its own HTTP/SSE + Noise_IK E2EE listener and exposes the session list, messaging, queuing, models, task steps, live dynamic context usage breakdown, workspace files, bridge hooks, opt-in E2EE remote desktop and
+Phone gateway plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) and multi-agent CLIs (Antigravity Sidecar/`agy acp`, Claude Code, Codex, OpenCode, OpenClaw, DevEco Code, ZCode, and custom ACP v1 CLIs).
+It starts its own HTTP/SSE + Noise_IK E2EE listener and exposes the session list, messaging, queuing, models, task steps, live dynamic context usage breakdown, workspace files, bridge hooks, opt-in E2EE remote desktop, in-panel self-update and
 the pairing handshake, so a self-hosted phone app can drive desktop agents from another device.
 It runs next to the shipped console plugin, on its own port, with its own token, sharing no state.
 
-手机网关插件（v3.3.0）：在电脑上开一个独立的 HTTP/SSE + 端到端加密端口，统一暴露 DSH、Antigravity、Claude Code、Codex、OpenCode、OpenClaw、DevEco Code 及自定义 ACP 智能体的会话列表、发消息与排队、任务步骤清单、动态实时上下文窗口构成明细、模型切换、配套桥接插件、可选 E2EE 远程桌面与工作区文件能力，供自建手机 App 使用。与内置控制台并行运行，端口、令牌、状态互不相干。
+手机网关插件（v3.5.0）：在电脑上开一个独立的 HTTP/SSE + 端到端加密端口，统一暴露 DSH、Antigravity、Claude Code、Codex、OpenCode、OpenClaw、DevEco Code、ZCode 及自定义 ACP 智能体的会话列表、发消息与排队、任务步骤清单、动态实时上下文窗口构成明细、模型切换、配套桥接插件、面板一键自更新、可选 E2EE 远程桌面与工作区文件能力，供自建手机 App 使用。与内置控制台并行运行，端口、令牌、状态互不相干。
 
 ## Install
 
 ```bash
-# from this repository (git)
-dsh plugin --profile <profile> add github:hyfdracula/dsh-mobile-connect
+# from npm (install or upgrade to latest)
+dsh plugin --profile desktop add dsh-mobile-connect@latest
 
-# from npm
-dsh plugin --profile <profile> add dsh-mobile-connect
+# npmmirror (China mirror)
+dsh plugin --profile desktop add dsh-mobile-connect@latest --registry=https://registry.npmmirror.com
+
+# from this repository (git)
+dsh plugin --profile desktop add github:hyfdracula/dsh-mobile-connect
+```
+
+Windows PowerShell fallback (when `dsh` is not yet in `PATH`, keep DeepSeek Harness open):
+
+```powershell
+$d=(Get-Process 'DeepSeek Harness' -EA 0|?{$_.Path}|Select -First 1).Path;if($d){& (Join-Path (Split-Path $d) 'resources\runtime\cli\bin\dsh.cmd') plugin --profile desktop add dsh-mobile-connect@latest}else{Write-Host 'Please open DeepSeek Harness desktop first and retry'}
 ```
 
 Then restart DSH. A Host-only row named `mobile-connect` is inserted by this package's
