@@ -1,4 +1,4 @@
-# dsh-mobile-connect (v3.4.4)
+# dsh-mobile-connect (v3.4.5)
 
 Phone gateway plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) and multi-agent CLIs (Antigravity Sidecar/`agy acp`, Claude Code, Codex, OpenCode, OpenClaw, DevEco Code, and custom ACP v1 CLIs).
 It starts its own HTTP/SSE + Noise_IK E2EE listener and exposes the session list, messaging, queuing, models, task steps, live dynamic context usage breakdown, workspace files, bridge hooks, opt-in E2EE remote desktop and
